@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMODIP - Sistem Monitoring Distribusi Pangan</title>
+    
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js for beautiful graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* --- DESIGN SYSTEM & CSS VARIABLES --- */
+        :root {
+            --primary: #10b981; /* Emerald 500 */
+            --primary-light: #34d399; /* Emerald 400 */
+            --primary-dark: #047857; /* Emerald 700 */
+            --secondary: #06b6d4; /* Teal 500 */
+            --secondary-light: #22d3ee; /* Teal 400 */
+            --accent: #f59e0b; /* Amber 500 */
+            
+            --bg-light: #f8fafc; /* Slate 50 */
+            --bg-card: #ffffff;
+            --bg-sidebar: #0f172a; /* Slate 900 */
+            --bg-sidebar-hover: #1e293b; /* Slate 800 */
+            
+            --text-dark: #0f172a; /* Slate 900 */
+            --text-muted: #64748b; /* Slate 500 */
+            --text-light: #f8fafc; /* Slate 50 */
+            
+            --border-color: #e2e8f0; /* Slate 200 */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            
+            --status-otw: #3b82f6; /* Blue 500 */
+            --status-done: #10b981; /* Emerald 500 */
+            --status-late: #ef4444; /* Red 500 */
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        /* --- BASIC RESET & BASE STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            outline: none;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.15); opacity: 1; box-shadow: 0 0 15px rgba(16, 185, 129, 0.6); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        /* --- LOGIN SCREEN (FULLSCREEN) --- */
+        .login-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f172a 0%, #047857 50%, #06b6d4 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+            transition: var(--transition);
+        }
+
+        .login-wrapper.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.05);
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            width: 100%;
+            max-width: 450px;
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .login-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px auto;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 36px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .login-card h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .input-icon-wrapper {
+            position: relative;
+        }
+
+        .input-icon-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            border: 1px solid var(--border-color);
+            background-color: #f8fafc;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .input-control:focus {
+            border-color: var(--primary);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .input-control:focus + i {
+            color: var(--primary);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+            transition: var(--transition);
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(16, 185, 129, 0.4);
+            filter: brightness(1.05);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        /* --- LANDING PAGE STYLING --- */
+        .landing-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 10% 20%, rgba(15, 23, 42, 1) 0%, rgba(9, 15, 29, 1) 90%);
+            color: white;
+            z-index: 9998; /* Just below login-wrapper */
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            padding: 0 40px;
+            transition: var(--transition);
+        }
+
+        .landing-wrapper.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.98);
+        }
+
+        .landing-header {
+            max-width: 1200px;
+            margin: 0 auto;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .landing-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .landing-brand-text h3 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .landing-brand-text span {
+            font-size: 11px;
+            color: #94a3b8;
+            display: block;
+        }
+
+        .btn-portal-login {
+            background: transparent;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: var(--primary-light);
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-portal-login:hover {
+            background-color: rgba(16, 185, 129, 0.1);
+            border-color: var(--primary-light);
+        }
+
+        .landing-hero {
+            max-width: 1200px;
+            margin: 60px auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        @media (min-width: 992px) {
+            .landing-hero {
+                grid-template-columns: 1.2fr 1fr;
+            }
+        }
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+        }
+
+        .hero-badge {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--primary-light);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+
+        .hero-content h1 {
+            font-size: 40px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @media (min-width: 768px) {
+            .hero-content h1 {
+                font-size: 48px;
+            }
+        }
+
+        .hero-content p {
+            color: #94a3b8;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 35px;
+            max-width: 580px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-hero-primary {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-hero-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 20px -3px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-hero-secondary {
+            background-color: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #cbd5e1;
+            padding: 14px 28px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-hero-secondary:hover {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .hero-preview {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        .preview-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 460px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            transform: rotateY(-5deg) rotateX(5deg);
+            transition: transform 0.5s ease;
+        }
+
+        .preview-card:hover {
+            transform: rotateY(0deg) rotateX(0deg) scale(1.02);
+        }
+
+        .preview-header {
+            background: #1e293b;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .preview-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .preview-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .preview-dots span:nth-child(1) { background-color: #ef4444; }
+        .preview-dots span:nth-child(2) { background-color: #f59e0b; }
+        .preview-dots span:nth-child(3) { background-color: #10b981; }
+
+        .preview-title {
+            font-size: 12px;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .preview-body {
+            padding: 20px;
+            background-color: #0f172a;
+        }
+
+        .mock-map {
+            background-color: #1e293b;
+            height: 240px;
+            border-radius: var(--radius-md);
+            position: relative;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0);
+            background-size: 20px 20px;
+            overflow: hidden;
+        }
+
+        .mock-truck {
+            position: absolute;
+            background: var(--primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            border: 2px solid #0f172a;
+            animation: float 2.5s infinite ease-in-out;
+        }
+
+        .mock-truck-1 {
+            top: 25%;
+            left: 20%;
+            animation-delay: 0.2s;
+        }
+
+        .mock-truck-2 {
+            top: 60%;
+            left: 65%;
+            background-color: #ef4444;
+            animation-delay: 0.8s;
+        }
+
+        .mock-tooltip-small {
+            position: absolute;
+            background: #0f172a;
+            color: white;
+            white-space: nowrap;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            bottom: 38px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 1px solid rgba(255,255,255,0.1);
+            font-weight: 600;
+        }
+
+        .mock-pin {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 6px 10px;
+            border-radius: 15px;
+            font-size: 10px;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .mock-pin-1 {
+            top: 40%;
+            left: 45%;
+        }
+
+        .mock-pin-2 {
+            top: 75%;
+            left: 15%;
+        }
+
+        .landing-features {
+            max-width: 1200px;
+            margin: 100px auto;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(90deg, #ffffff 0%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-subtitle {
+            color: #94a3b8;
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto 50px auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .feature-card {
+            background: rgba(30, 41, 59, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 35px 25px;
+            border-radius: var(--radius-lg);
+            text-align: left;
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            background: rgba(30, 41, 59, 0.5);
+            border-color: rgba(16, 185, 129, 0.25);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 25px;
+        }
+
+        .feature-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: white;
+        }
+
+        .feature-card p {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .landing-footer {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 0;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* --- MAIN APP LAYOUT --- */
+        .app-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            flex-shrink: 0;
+            z-index: 100;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 35px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+        }
+
+        .brand-info h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-info p {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            color: #94a3b8;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .menu-item i {
+            width: 20px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            color: white;
+            background-color: var(--bg-sidebar-hover);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.15) 0%, rgba(6, 118, 212, 0) 100%);
+            border-left: 4px solid var(--primary);
+            padding-left: 12px;
+        }
+
+        .submenu-list {
+            list-style: none;
+            padding-left: 32px;
+            margin-top: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .submenu-list.show {
+            max-height: 100px;
+        }
+
+        .submenu-item {
+            font-size: 13.5px;
+            color: #94a3b8;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .submenu-item:hover, .submenu-item.active {
+            color: white;
+            background-color: rgba(255,255,255,0.05);
+        }
+
+        .submenu-item.active {
+            color: var(--primary-light);
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #334155;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: var(--primary-light);
+            border: 2px solid var(--primary);
+        }
+
+        .user-details h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .user-details span {
+            font-size: 11px;
+            color: #94a3b8;
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--primary-light);
+            padding: 2px 6px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            width: 100%;
+            transition: var(--transition);
+        }
+
+        .btn-logout:hover {
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        /* --- CONTENT AREA --- */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .top-navbar {
+            background-color: var(--bg-card);
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .page-title h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .page-title p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .top-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .badge-info {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* --- PAGE VIEWS (SPA) --- */
+        .page-view {
+            padding: 32px;
+            display: none;
+        }
+
+        .page-view.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        /* --- CARD STYLES --- */
+        .card-grid-kpi {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .kpi-card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            width: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .kpi-card:hover::before {
+            opacity: 1;
+        }
+
+        .kpi-details h3 {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .kpi-details .value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-dark);
+            line-height: 1;
+        }
+
+        .kpi-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .kpi-icon.primary { background-color: rgba(16, 185, 129, 0.1); color: var(--primary); }
+        .kpi-icon.secondary { background-color: rgba(6, 182, 212, 0.1); color: var(--secondary); }
+        .kpi-icon.info { background-color: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .kpi-icon.success { background-color: rgba(16, 185, 129, 0.1); color: var(--primary); }
+        .kpi-icon.warning { background-color: rgba(245, 158, 11, 0.1); color: var(--accent); }
+
+        /* --- DASHBOARD SECTION --- */
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 32px;
+        }
+
+        @media (min-width: 1200px) {
+            .dashboard-content {
+                grid-template-columns: 2fr 3fr;
+            }
+            .chart-section {
+                grid-column: 1 / 2;
+            }
+            .table-section {
+                grid-column: 2 / 3;
+            }
+        }
+
+        .section-card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-header h3 i {
+            color: var(--primary);
+        }
+
+        /* --- CUSTOM TABLE STYLES --- */
+        .table-responsive {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14.5px;
+        }
+
+        .custom-table th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 14px 16px;
+            border-bottom: 2px solid var(--border-color);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .custom-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        .custom-table tbody tr {
+            transition: var(--transition);
+        }
+
+        .custom-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* --- STATUS BADGES --- */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .status-badge.otw { background-color: #dbeafe; color: #1e40af; }
+        .status-badge.done { background-color: #d1fae5; color: #065f46; }
+        .status-badge.late { background-color: #fee2e2; color: #991b1b; }
+
+        /* --- BUTTONS --- */
+        .btn-primary {
+            padding: 10px 18px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12.5px;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 6px 12px;
+            font-weight: 600;
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* --- MODAL DIALOGS --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            transform: scale(0.9);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        .modal-overlay.show .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .btn-close-modal {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-close-modal:hover {
+            color: var(--text-dark);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text-dark);
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 10px 18px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+
+        /* --- MULTISELECT STYLE FOR FORM --- */
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            background-color: #f8fafc;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            cursor: pointer;
+        }
+
+        .checkbox-item input {
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+        }
+
+        /* --- LIVE TRACKING MAP SECTION --- */
+        .map-outer-container {
+            position: relative;
+            width: 100%;
+            height: 550px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .map-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* --- CUSTOM OVERLAY MARKERS --- */
+        .map-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Let clicks pass through to map if needed, but we will selectively enable pointer-events on markers */
+        }
+
+        .map-marker {
+            position: absolute;
+            pointer-events: auto; /* Enable clicks on marker */
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .marker-icon-wrapper {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            border: 2px solid white;
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+
+        .map-marker:hover .marker-icon-wrapper {
+            transform: scale(1.1);
+        }
+
+        /* TOOLTIP POPUP FOR MARKER */
+        .marker-tooltip {
+            position: absolute;
+            bottom: 52px;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            color: white;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            min-width: 220px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+            z-index: 10;
+        }
+
+        .marker-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 6px;
+            border-style: solid;
+            border-color: rgba(15, 23, 42, 0.95) transparent transparent transparent;
+        }
+
+        .map-marker.active .marker-tooltip {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .tooltip-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .tooltip-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .tooltip-row i {
+            color: var(--primary-light);
+            width: 14px;
+        }
+
+        .tooltip-badge {
+            background-color: var(--primary);
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* --- NOTIFIKASI WA SEARCH --- */
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* --- TOAST NOTIFICATIONS --- */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast-item {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 16px 20px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14.5px;
+            border-left: 5px solid var(--primary);
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .toast-item.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast-item i {
+            font-size: 18px;
+            color: var(--primary-light);
+        }
+
+        /* Helper spacing */
+        .flex-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* --- MOBILE LAYOUT TOGGLES --- */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: var(--text-dark);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar {
+                position: fixed;
+                left: -280px;
+                top: 0;
+                height: 100vh;
+                transition: var(--transition);
+            }
+            .sidebar.active {
+                left: 0;
+            }
+            .menu-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 1. TOAST NOTIFICATION CONTAINER ==================== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ==================== 1.5. HALAMAN UTAMA / PEMBUKA (LANDING PAGE) ==================== -->
+    <div class="landing-wrapper hidden" id="landingWrapper">
+        <!-- Navbar -->
+        <header class="landing-header">
+            <div class="landing-brand">
+                <div class="brand-logo" style="width: 38px; height: 38px; border-radius: 8px;">
+                    <i class="fa-solid fa-wheat-awn" style="font-size: 16px;"></i>
+                </div>
+                <div class="landing-brand-text">
+                    <h3>SIMODIP</h3>
+                    <span>Kecamatan Gunung Sindur</span>
+                </div>
+            </div>
+            <button class="btn-portal-login" onclick="showLoginScreen()">
+                <i class="fa-solid fa-user-shield"></i> Portal Petugas
+            </button>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="landing-hero">
+            <div class="hero-content">
+                <div class="hero-badge"><i class="fa-solid fa-sparkles"></i> Sistem Distribusi Pangan Cerdas</div>
+                <h1>Monitoring Distribusi Pangan Transparan & Terintegrasi</h1>
+                <p>SIMODIP membantu memantau pengiriman logistik bantuan pangan secara langsung (Live GPS Tracking) dan mengirimkan notifikasi WhatsApp otomatis ke warga di Kecamatan Gunung Sindur.</p>
+                <div class="hero-actions">
+                    <button class="btn-hero-primary" onclick="showLoginScreen()">
+                        Masuk ke Aplikasi <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <a href="#fitur-utama" class="btn-hero-secondary">
+                        Pelajari Fitur <i class="fa-solid fa-chevron-down"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Illustration / Preview Mockup -->
+            <div class="hero-preview">
+                <div class="preview-card">
+                    <div class="preview-header">
+                        <div class="preview-dots"><span></span><span></span><span></span></div>
+                        <div class="preview-title">Live Tracking Preview</div>
+                    </div>
+                    <div class="preview-body">
+                        <div class="mock-map">
+                            <div class="mock-truck mock-truck-1">
+                                <i class="fa-solid fa-truck"></i>
+                                <div class="mock-tooltip-small">🚚 B 9102 SDU (OTW)</div>
+                            </div>
+                            <div class="mock-truck mock-truck-2">
+                                <i class="fa-solid fa-truck"></i>
+                                <div class="mock-tooltip-small">🚚 B 9042 SDU (DELAY)</div>
+                            </div>
+                            <div class="mock-pin mock-pin-1">📍 Desa Cibadung</div>
+                            <div class="mock-pin mock-pin-2">📍 Desa Curug</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="landing-features" id="fitur-utama">
+            <h2 class="section-title">Fitur Unggulan SIMODIP</h2>
+            <p class="section-subtitle">Portal cerdas yang menyatukan logistik, pengawasan langsung, dan transparansi publik.</p>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--primary);">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <h3>Dashboard Monitoring</h3>
+                    <p>Statistik visual terperinci mengenai total armada aktif, titik desa penerima, status pengiriman dan grafik mingguan interaktif.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: rgba(6, 182, 212, 0.1); color: var(--secondary);">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                    </div>
+                    <h3>Live GPS Tracking</h3>
+                    <p>Lacak lokasi truk bantuan secara langsung di atas peta Gunung Sindur lengkap dengan status rincian perjalanan dan ETA.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--accent);">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <h3>Notifikasi WhatsApp</h3>
+                    <p>Notifikasi WhatsApp otomatis terkirim langsung ke perwakilan RT/RW saat armada mulai jalan hingga tiba di lokasi.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <h3>Manajemen Data Master</h3>
+                    <p>Pendataan kapasitas truk, data driver pengirim, serta data warga penerima bantuan secara rapi dan dinamis.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="landing-footer">
+            <p>&copy; 2026 Pemerintah Kecamatan Gunung Sindur, Kabupaten Bogor. All rights reserved.</p>
+            <p style="font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 5px;">Dikembangkan untuk Prototype Sistem Informasi Ketahanan Pangan.</p>
+        </footer>
+    </div>
+
+    <!-- ==================== 2. LAYAR AUTENTIKASI (LOGIN) ==================== -->
+    <div class="login-wrapper hidden" id="loginWrapper">
+        <div class="login-card">
+            <div class="login-logo">
+                <i class="fa-solid fa-wheat-awn"></i>
+            </div>
+            <h2>SIMODIP Portal</h2>
+            <p>Silakan login untuk mengelola dan memantau distribusi logistik</p>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginUser">Username atau Email</label>
+                    <div class="input-icon-wrapper">
+                        <input type="text" id="loginUser" class="input-control" placeholder="Masukkan username" required value="admin">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginPass">Password</label>
+                    <div class="input-icon-wrapper">
+                        <input type="password" id="loginPass" class="input-control" placeholder="Masukkan password" required value="password">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginRole">Pilih Role</label>
+                    <div class="input-icon-wrapper">
+                        <select id="loginRole" class="input-control" style="padding-left: 42px; appearance: none; -webkit-appearance: none;">
+                            <option value="Admin">Administrator (Akses Penuh)</option>
+                            <option value="Operator">Operator (Akses Edit)</option>
+                            <option value="Pimpinan">Pimpinan (Hanya Baca/Monitoring)</option>
+                        </select>
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    Masuk <i class="fa-solid fa-arrow-right-to-bracket" style="margin-left: 8px;"></i>
+                </button>
+                
+                <button type="button" class="btn-secondary" style="width: 100%; margin-top: 10px; padding: 12px; font-size: 14px;" onclick="hideLoginScreen()">
+                    <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 3. MAIN APP LAYOUT ==================== -->
+    <div class="app-container">
+        
+        <!-- SIDEBAR MENU -->
+        <aside class="sidebar" id="appSidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-wheat-awn"></i>
+                </div>
+                <div class="brand-info">
+                    <h1>SIMODIP</h1>
+                    <p>Kecamatan Gunung Sindur</p>
+                </div>
+            </div>
+
+            <nav>
+                <div class="menu-label">Utama</div>
+                <div class="menu-item active" onclick="switchPage('dashboard')">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </div>
+
+                <div class="menu-label">Master Data</div>
+                <div class="menu-item" id="menuDataMaster" onclick="toggleSubmenu(event)">
+                    <i class="fa-solid fa-folder-open"></i> Data Master <i class="fa-solid fa-chevron-down" style="margin-left: auto; font-size: 11px;"></i>
+                </div>
+                <ul class="submenu-list" id="submenuDataMaster">
+                    <li class="submenu-item" onclick="switchPage('data-armada')">Armada & Supir</li>
+                    <li class="submenu-item" onclick="switchPage('data-warga')">Titik Penerima (Warga)</li>
+                </ul>
+
+                <div class="menu-label">Logistik & Peta</div>
+                <div class="menu-item" onclick="switchPage('manajemen-distribusi')">
+                    <i class="fa-solid fa-calendar-check"></i> Distribusi Pangan
+                </div>
+                <div class="menu-item" onclick="switchPage('live-tracking')">
+                    <i class="fa-solid fa-map-location-dot"></i> Live Tracking
+                </div>
+
+                <div class="menu-label">Notifikasi</div>
+                <div class="menu-item" onclick="switchPage('log-whatsapp')">
+                    <i class="fa-solid fa-paper-plane"></i> Log WhatsApp
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-details">
+                        <h4 id="userNameDisplay">Admin</h4>
+                        <span id="userRoleDisplay">Admin</span>
+                    </div>
+                </div>
+                <button class="btn-logout" onclick="handleLogout()">
+                    <i class="fa-solid fa-power-off"></i> Keluar
+                </button>
+            </div>
+        </aside>
+
+        <!-- CONTENT AREA -->
+        <main class="main-content">
+            
+            <!-- TOP NAVBAR -->
+            <header class="top-navbar">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="page-title">
+                        <h2 id="viewTitle">Dashboard Utama</h2>
+                        <p id="viewSubtitle">Informasi umum dan ringkasan distribusi bantuan pangan hari ini</p>
+                    </div>
+                </div>
+
+                <div class="top-nav-actions">
+                    <div class="badge-info">
+                        <i class="fa-solid fa-clock"></i> <span id="currentDateDisplay">Senin, 26 Juni 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ==================== PAGE: DASHBOARD ==================== -->
+            <div class="page-view active" id="page-dashboard">
+                <!-- KPI CARDS -->
+                <div class="card-grid-kpi">
+                    <div class="kpi-card">
+                        <div class="kpi-details">
+                            <h3>Total Armada Aktif</h3>
+                            <div class="value" id="kpiArmada">0</div>
+                        </div>
+                        <div class="kpi-icon primary">
+                            <i class="fa-solid fa-truck"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-details">
+                            <h3>Titik Distribusi Hari Ini</h3>
+                            <div class="value" id="kpiTitik">0</div>
+                        </div>
+                        <div class="kpi-icon secondary">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-details">
+                            <h3>Status: Di Perjalanan</h3>
+                            <div class="value" id="kpiOtw" style="color: var(--status-otw);">0</div>
+                        </div>
+                        <div class="kpi-icon info">
+                            <i class="fa-solid fa-route"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-details">
+                            <h3>Status: Selesai</h3>
+                            <div class="value" id="kpiDone" style="color: var(--status-done);">0</div>
+                        </div>
+                        <div class="kpi-icon success">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-details">
+                            <h3>Status: Terlambat</h3>
+                            <div class="value" id="kpiLate" style="color: var(--status-late);">0</div>
+                        </div>
+                        <div class="kpi-icon warning">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MAIN DASHBOARD CONTENT -->
+                <div class="dashboard-content">
+                    
+                    <!-- CHART SECTION -->
+                    <div class="section-card chart-section">
+                        <div class="section-header">
+                            <h3><i class="fa-solid fa-chart-column"></i> Statistik Pengiriman Minggu Ini</h3>
+                        </div>
+                        <div style="position: relative; width: 100%; height: 320px;">
+                            <canvas id="weeklyStatsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- LIVE STATUS TABLE -->
+                    <div class="section-card table-section">
+                        <div class="section-header">
+                            <h3><i class="fa-solid fa-satellite-dish"></i> Tabel Live Status Distribusi</h3>
+                            <button class="btn-primary btn-sm" onclick="switchPage('live-tracking')">
+                                Lihat Live Map <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="custom-table" id="dashboardLiveTable">
+                                <thead>
+                                    <tr>
+                                        <th>No. Plat</th>
+                                        <th>Pengemudi</th>
+                                        <th>Tujuan Desa</th>
+                                        <th>Status</th>
+                                        <th>ETA (Waktu Tiba)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ==================== PAGE: DATA MASTER (ARMADA & SUPIR) ==================== -->
+            <div class="page-view" id="page-data-armada">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3><i class="fa-solid fa-truck-moving"></i> Daftar Armada & Driver Pengirim</h3>
+                        <button class="btn-primary action-btn-admin" onclick="openModal('modalArmada')">
+                            <i class="fa-solid fa-plus"></i> Tambah Armada Baru
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table" id="tableMasterArmada">
+                            <thead>
+                                <tr>
+                                    <th>ID Armada</th>
+                                    <th>No Plat</th>
+                                    <th>Kapasitas (Kg)</th>
+                                    <th>Nama Supir</th>
+                                    <th>No. WA Supir</th>
+                                    <th>Status Operasional</th>
+                                    <th class="action-btn-admin">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== PAGE: DATA MASTER (TITIK PENERIMA / WARGA) ==================== -->
+            <div class="page-view" id="page-data-warga">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3><i class="fa-solid fa-people-roof"></i> Data Kepala RT / Titik Tujuan Penerima Bantuan</h3>
+                        <button class="btn-primary action-btn-admin" onclick="openModal('modalWarga')">
+                            <i class="fa-solid fa-plus"></i> Tambah Titik Warga
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table" id="tableMasterWarga">
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Nama RT / Kepala Keluarga</th>
+                                    <th>Alamat Lengkap (Desa)</th>
+                                    <th>Nomor WA (Penerima Bot)</th>
+                                    <th class="action-btn-admin">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== PAGE: MANAJEMEN DISTRIBUSI ==================== -->
+            <div class="page-view" id="page-manajemen-distribusi">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3><i class="fa-solid fa-clipboard-list"></i> Jadwal Pengiriman Pangan Aktif</h3>
+                        <button class="btn-primary action-btn-admin" onclick="openModal('modalJadwal')">
+                            <i class="fa-solid fa-calendar-plus"></i> Buat Jadwal Baru
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table" id="tableJadwalPengiriman">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal & Waktu</th>
+                                    <th>Armada / Pengemudi</th>
+                                    <th>Titik Tujuan Desa</th>
+                                    <th>Jenis Bantuan</th>
+                                    <th>Status Pengiriman</th>
+                                    <th>Detail Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== PAGE: LIVE TRACKING ==================== -->
+            <div class="page-view" id="page-live-tracking">
+                <div class="section-card" style="gap: 12px;">
+                    <div class="section-header">
+                        <h3><i class="fa-solid fa-map-location-dot"></i> Peta Pelacakan Pengiriman Logistik Pangan</h3>
+                        <div class="badge-info" style="background-color: rgba(16,185,129,0.1); color: var(--primary);">
+                            <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: var(--primary); animation: pulseGlow 1.5s infinite;"></span> Live GPS Monitoring
+                        </div>
+                    </div>
+                    
+                    <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 10px;">
+                        Klik pada logo truk hijau di peta untuk melihat detail pengemudi, ETA, serta desa penerima.
+                    </p>
+
+                    <!-- Peta Container -->
+                    <div class="map-outer-container">
+                        <!-- Google Maps Embed Gunung Sindur (Query Based - Safe from expired 'pb' tokens) -->
+                        <iframe class="map-iframe" src="https://maps.google.com/maps?q=Kantor%20Kecamatan%20Gunung%20Sindur,%20Bogor&t=&z=14&ie=UTF8&iwloc=&output=embed" allowfullscreen="" loading="lazy"></iframe>
+                        
+                        <!-- Overlay Markers (Absolute Positioned over IFrame) -->
+                        <div class="map-overlay" id="mapOverlayContainer">
+                            <!-- Markers will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== PAGE: LOG WHATSAPP ==================== -->
+            <div class="page-view" id="page-log-whatsapp">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3><i class="fa-solid fa-comments"></i> Riwayat Pengiriman Notifikasi WhatsApp (Simulasi Chatbot)</h3>
+                        <div class="badge-info" style="background-color: #d1fae5; color: #065f46;">
+                            <i class="fa-solid fa-check-double"></i> API Gateway Online
+                        </div>
+                    </div>
+
+                    <!-- SEARCH BAR -->
+                    <div class="search-wrapper">
+                        <div class="input-icon-wrapper" style="width: 100%;">
+                            <input type="text" id="waSearchInput" class="input-control" placeholder="Cari nama warga, nomor WA, atau isi pesan..." onkeyup="filterWaLogs()">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="custom-table" id="tableLogWa">
+                            <thead>
+                                <tr>
+                                    <th>Waktu Kirim</th>
+                                    <th>Penerima</th>
+                                    <th>No. WhatsApp</th>
+                                    <th>Isi Notifikasi Pesan</th>
+                                    <th>Status Gateway</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==================== 4. MODALS FORMS ==================== -->
+    
+    <!-- MODAL: ARMADA -->
+    <div class="modal-overlay" id="modalArmada">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Tambah Armada Baru</h3>
+                <button class="btn-close-modal" onclick="closeModal('modalArmada')">&times;</button>
+            </div>
+            <form id="formAddArmada" onsubmit="submitArmada(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="armadaPlat">Nomor Plat Armada</label>
+                        <input type="text" id="armadaPlat" class="input-control" style="padding-left: 14px;" placeholder="Contoh: B 1234 GSD" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="armadaCapacity">Kapasitas Muatan (Kg)</label>
+                        <input type="number" id="armadaCapacity" class="input-control" style="padding-left: 14px;" placeholder="Contoh: 1500" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="armadaDriver">Nama Pengemudi / Supir</label>
+                        <input type="text" id="armadaDriver" class="input-control" style="padding-left: 14px;" placeholder="Masukkan nama pengemudi" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="armadaWa">Nomor WA Supir</label>
+                        <input type="text" id="armadaWa" class="input-control" style="padding-left: 14px;" placeholder="Contoh: 0812xxxxxxxx" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modalArmada')">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan Armada</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: WARGA -->
+    <div class="modal-overlay" id="modalWarga">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Tambah Data Titik Penerima (Warga/RT)</h3>
+                <button class="btn-close-modal" onclick="closeModal('modalWarga')">&times;</button>
+            </div>
+            <form id="formAddWarga" onsubmit="submitWarga(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="wargaName">Nama Kepala Keluarga / Ketua RT</label>
+                        <input type="text" id="wargaName" class="input-control" style="padding-left: 14px;" placeholder="Contoh: Bapak Budi (RT 02)" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="wargaAlamat">Alamat Lengkap (Desa)</label>
+                        <select id="wargaAlamat" class="input-control" style="padding-left: 14px;">
+                            <option value="Desa Cibadung">Desa Cibadung</option>
+                            <option value="Desa Curug">Desa Curug</option>
+                            <option value="Desa Rawakalong">Desa Rawakalong</option>
+                            <option value="Desa Cidokom">Desa Cidokom</option>
+                            <option value="Desa Gunungsindur">Desa Gunungsindur</option>
+                            <option value="Desa Pabuaran">Desa Pabuaran</option>
+                            <option value="Desa Pengasinan">Desa Pengasinan</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="wargaWa">Nomor WA Warga/RT (Untuk Chatbot)</label>
+                        <input type="text" id="wargaWa" class="input-control" style="padding-left: 14px;" placeholder="Contoh: 0812xxxxxxxx" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modalWarga')">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan Data Warga</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: JADWAL -->
+    <div class="modal-overlay" id="modalJadwal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Buat Jadwal Pengiriman Pangan Baru</h3>
+                <button class="btn-close-modal" onclick="closeModal('modalJadwal')">&times;</button>
+            </div>
+            <form id="formAddJadwal" onsubmit="submitJadwal(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="jadwalArmada">Pilih Armada & Supir</label>
+                        <select id="jadwalArmada" class="input-control" style="padding-left: 14px;" required>
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Pilih Titik Tujuan Warga (Dapat Pilih Lebih dari Satu)</label>
+                        <div class="checkbox-grid" id="jadwalWargaContainer">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="jadwalBantuan">Jenis Bantuan Logistik</label>
+                        <select id="jadwalBantuan" class="input-control" style="padding-left: 14px;">
+                            <option value="Beras Premium 10Kg">Beras Premium 10Kg</option>
+                            <option value="Beras Premium 10Kg & Minyak 2L">Beras Premium 10Kg & Minyak 2L</option>
+                            <option value="Paket Sembako Lengkap (Beras, Minyak, Gula)">Paket Sembako Lengkap (Beras, Minyak, Gula)</option>
+                            <option value="Bantuan Balita Stunting (Susu & Biskuit)">Bantuan Balita Stunting (Susu & Biskuit)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modalJadwal')">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan & Mulai Pengiriman</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 5. JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        /* --- APPLICATION STATE (INITIAL DUMMY DATA) --- */
+        let state = {
+            currentUser: null,
+            armada: [],
+            warga: [],
+            jadwal: [],
+            notifWA: []
+        };
+
+        // Default initial data for simulation
+        const initialArmada = [
+            { id: "ARM-01", plat: "B 9102 SDU", kapasitas: 1500, driver: "Pak Budi Santoso", wa: "081234567890", status: "Di Perjalanan" },
+            { id: "ARM-02", plat: "B 9531 SDU", kapasitas: 1200, driver: "Pak Asep Wijaya", wa: "081987654321", status: "Selesai" },
+            { id: "ARM-03", plat: "B 9042 SDU", kapasitas: 2000, driver: "Pak Bambang Hermawan", wa: "085678901234", status: "Terlambat" },
+            { id: "ARM-04", plat: "B 9887 GSD", kapasitas: 1000, driver: "Pak Deddy Cahyadi", wa: "087789012345", status: "Di Perjalanan" },
+            { id: "ARM-05", plat: "B 9211 SDU", kapasitas: 1800, driver: "Pak Eko Prasetyo", wa: "082123456789", status: "Selesai" }
+        ];
+
+        const initialWarga = [
+            { name: "Bapak H. Mulyono (RT 01)", alamat: "Desa Cibadung", wa: "081122334455" },
+            { name: "Bapak Ahmad Fauzi (RT 03)", alamat: "Desa Curug", wa: "082233445566" },
+            { name: "Bapak Joko Susilo (RT 02)", alamat: "Desa Rawakalong", wa: "083344556677" },
+            { name: "Ibu Siti Aminah (RT 05)", alamat: "Desa Cidokom", wa: "084455667788" },
+            { name: "Bapak Asep Sumantri (RT 04)", alamat: "Desa Gunungsindur", wa: "085566778899" }
+        ];
+
+        const initialJadwal = [
+            { waktu: "2026-06-26 09:30", armadaId: "ARM-01", supir: "Pak Budi Santoso", plat: "B 9102 SDU", tujuan: ["Desa Cibadung", "Desa Cidokom"], bantuan: "Beras Premium 10Kg & Minyak 2L", status: "Di Perjalanan" },
+            { waktu: "2026-06-26 08:00", armadaId: "ARM-02", supir: "Pak Asep Wijaya", plat: "B 9531 SDU", tujuan: ["Desa Curug"], bantuan: "Beras Premium 10Kg", status: "Selesai" },
+            { waktu: "2026-06-26 07:15", armadaId: "ARM-03", supir: "Pak Bambang Hermawan", plat: "B 9042 SDU", tujuan: ["Desa Rawakalong"], bantuan: "Paket Sembako Lengkap (Beras, Minyak, Gula)", status: "Terlambat" }
+        ];
+
+        const initialNotifWA = [
+            { waktu: "26 Jun 2026 09:31:40", penerima: "Bapak H. Mulyono (RT 01)", wa: "081122334455", isi: "Info SIMODIP: Bantuan Beras Premium 10Kg & Minyak 2L sedang dalam perjalanan menuju Desa Cibadung menggunakan Armada B 9102 SDU (Supir: Pak Budi Santoso). Estimasi tiba pukul 11:30 WIB.", status: "Terkirim" },
+            { waktu: "26 Jun 2026 09:32:05", penerima: "Ibu Siti Aminah (RT 05)", wa: "084455667788", isi: "Info SIMODIP: Bantuan Beras Premium 10Kg & Minyak 2L sedang dalam perjalanan menuju Desa Cidokom menggunakan Armada B 9102 SDU (Supir: Pak Budi Santoso). Estimasi tiba pukul 12:45 WIB.", status: "Terkirim" },
+            { waktu: "26 Jun 2026 08:01:10", penerima: "Bapak Ahmad Fauzi (RT 03)", wa: "082233445566", isi: "Info SIMODIP: Paket logistik Beras Premium 10Kg telah tiba di Desa Curug diserahkan oleh driver Pak Asep Wijaya. Terima kasih.", status: "Terkirim" },
+            { waktu: "26 Jun 2026 07:16:15", penerima: "Bapak Joko Susilo (RT 02)", wa: "083344556677", isi: "Pemberitahuan SIMODIP: Terjadi keterlambatan pengiriman Paket Sembako Lengkap ke Desa Rawakalong (Armada B 9042 SDU, Supir: Pak Bambang Hermawan) dikarenakan kemacetan lalu lintas. Mohon menunggu.", status: "Terkirim" }
+        ];
+
+        // Maps Marker Locations (Hardcoded absolute offsets in % relative to Map container to look like cars on roads)
+        const markerPositions = [
+            { id: "ARM-01", top: "45%", left: "38%", title: "Truk B 9102 SDU (Pak Budi)", tujuan: "Desa Cibadung", eta: "11:30 WIB", status: "Di Perjalanan (Tepat Waktu)" },
+            { id: "ARM-03", top: "60%", left: "55%", title: "Truk B 9042 SDU (Pak Bambang)", tujuan: "Desa Rawakalong", eta: "13:15 WIB (Terlambat)", status: "Terlambat (Macet)" },
+            { id: "ARM-04", top: "30%", left: "62%", title: "Truk B 9887 GSD (Pak Deddy)", tujuan: "Desa Gunungsindur", eta: "14:45 WIB", status: "Di Perjalanan (Tepat Waktu)" }
+        ];
+
+        let myChart = null;
+
+        /* --- INITIALIZATION & RECOVERY --- */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            setCurrentDate();
+            
+            // Check if user is already logged in
+            if (state.currentUser) {
+                hideLanding();
+                hideLogin();
+                initApp();
+            } else {
+                showLanding();
+                hideLogin();
+            }
+        });
+
+        function loadState() {
+            const savedState = localStorage.getItem('simodip_state');
+            if (savedState) {
+                state = JSON.parse(savedState);
+            } else {
+                // Initialize with dummy data
+                state.armada = [...initialArmada];
+                state.warga = [...initialWarga];
+                state.jadwal = [...initialJadwal];
+                state.notifWA = [...initialNotifWA];
+                saveState();
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('simodip_state', JSON.stringify(state));
+        }
+
+        function setCurrentDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today  = new Date();
+            document.getElementById('currentDateDisplay').innerText = today.toLocaleDateString("id-ID", options);
+        }
+
+        /* --- LANDING & LOGIN PAGE SWITCHERS --- */
+        function showLanding() {
+            document.getElementById('landingWrapper').classList.remove('hidden');
+        }
+
+        function hideLanding() {
+            document.getElementById('landingWrapper').classList.add('hidden');
+        }
+
+        function showLoginScreen() {
+            document.getElementById('loginWrapper').classList.remove('hidden');
+        }
+
+        function hideLoginScreen() {
+            document.getElementById('loginWrapper').classList.add('hidden');
+        }
+
+        /* --- LOGIN & LOGOUT FLOW --- */
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUser').value;
+            const role = document.getElementById('loginRole').value;
+            
+            state.currentUser = {
+                username: username,
+                role: role
+            };
+            saveState();
+            
+            showToast(`Selamat datang, ${username}! Anda masuk sebagai ${role}.`, "fa-solid fa-circle-check");
+            hideLanding();
+            hideLogin();
+            initApp();
+        }
+
+        function hideLogin() {
+            document.getElementById('loginWrapper').classList.add('hidden');
+        }
+
+        function handleLogout() {
+            state.currentUser = null;
+            saveState();
+            hideLogin();
+            showLanding();
+            showToast("Anda telah keluar dari aplikasi SIMODIP.", "fa-solid fa-circle-info");
+        }
+
+        /* --- APPLICATION INITIALIZATION --- */
+        function initApp() {
+            // Set User profile in Sidebar
+            document.getElementById('userNameDisplay').innerText = state.currentUser.username;
+            document.getElementById('userRoleDisplay').innerText = state.currentUser.role;
+            document.getElementById('userAvatar').innerText = state.currentUser.username.substring(0, 1).toUpperCase();
+            
+            // Apply Role-Based Access Control (RBAC) UI elements
+            applyRoleRights();
+
+            // Populate all views
+            renderDashboard();
+            renderArmada();
+            renderWarga();
+            renderJadwal();
+            renderLiveTracking();
+            renderWaLogs();
+
+            // Initialize Graph
+            initChart();
+        }
+
+        function applyRoleRights() {
+            const role = state.currentUser.role;
+            const adminButtons = document.querySelectorAll('.action-btn-admin');
+            
+            if (role === 'Pimpinan') {
+                // Hide create/edit/delete buttons for Pimpinan (Read-Only)
+                adminButtons.forEach(btn => btn.style.display = 'none');
+                showToast("Mode Pemantauan Aktif (Hanya Baca)", "fa-solid fa-eye");
+            } else {
+                // Show create/edit/delete buttons for Admin and Operator
+                adminButtons.forEach(btn => {
+                    // For flex containers we may need special styles, but block or inline-block is generally fine
+                    if (btn.tagName === 'TH' || btn.tagName === 'TD') {
+                        btn.style.display = '';
+                    } else {
+                        btn.style.display = 'inline-flex';
+                    }
+                });
+            }
+        }
+
+        /* --- SIDEBAR AND PAGE NAV LOGIC --- */
+        function toggleSubmenu(e) {
+            e.stopPropagation();
+            const submenu = document.getElementById('submenuDataMaster');
+            const icon = document.querySelector('#menuDataMaster i.fa-chevron-down');
+            submenu.classList.toggle('show');
+            if (submenu.classList.contains('show')) {
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('appSidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        function switchPage(pageId) {
+            // Close sidebar on mobile
+            document.getElementById('appSidebar').classList.remove('active');
+            
+            // Update active menu highlights
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.submenu-item').forEach(item => item.classList.remove('active'));
+
+            // Toggle sub-menus accordingly
+            const submenu = document.getElementById('submenuDataMaster');
+            if (pageId === 'data-armada' || pageId === 'data-warga') {
+                document.getElementById('menuDataMaster').classList.add('active');
+                submenu.classList.add('show');
+                if (pageId === 'data-armada') {
+                    document.querySelector('.submenu-item:nth-child(1)').classList.add('active');
+                } else {
+                    document.querySelector('.submenu-item:nth-child(2)').classList.add('active');
+                }
+            } else {
+                // Find matching direct menu item
+                const menuItems = document.querySelectorAll('.menu-item');
+                menuItems.forEach(item => {
+                    const onclickStr = item.getAttribute('onclick');
+                    if (onclickStr && onclickStr.includes(pageId)) {
+                        item.classList.add('active');
+                    }
+                });
+            }
+
+            // Switch page-view elements
+            document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+
+            // Update top bar text based on page
+            updateNavbarTitle(pageId);
+
+            // Re-render corresponding views
+            if (pageId === 'dashboard') {
+                renderDashboard();
+                initChart();
+            } else if (pageId === 'data-armada') {
+                renderArmada();
+            } else if (pageId === 'data-warga') {
+                renderWarga();
+            } else if (pageId === 'manajemen-distribusi') {
+                renderJadwal();
+            } else if (pageId === 'live-tracking') {
+                renderLiveTracking();
+            } else if (pageId === 'log-whatsapp') {
+                renderWaLogs();
+            }
+        }
+
+        function updateNavbarTitle(pageId) {
+            const titleEl = document.getElementById('viewTitle');
+            const subtitleEl = document.getElementById('viewSubtitle');
+
+            const titles = {
+                'dashboard': { title: 'Dashboard Utama', subtitle: 'Informasi umum dan ringkasan distribusi bantuan pangan hari ini' },
+                'data-armada': { title: 'Master Data Armada', subtitle: 'Daftar armada truk distribusi pangan dan pengemudi resmi' },
+                'data-warga': { title: 'Master Data Warga Penerima', subtitle: 'Daftar kepala RT / perwakilan desa penerima logistik' },
+                'manajemen-distribusi': { title: 'Manajemen Distribusi Pangan', subtitle: 'Buat jadwal pengiriman dan cetak data logistik bantuan' },
+                'live-tracking': { title: 'Peta Pelacakan GPS Langsung', subtitle: 'Monitoring posisi armada pengiriman secara real-time pada peta' },
+                'log-whatsapp': { title: 'Simulasi Log WhatsApp Gateway', subtitle: 'Riwayat terkirim notifikasi langsung (chatbot) ke warga' }
+            };
+
+            if (titles[pageId]) {
+                titleEl.innerText = titles[pageId].title;
+                subtitleEl.innerText = titles[pageId].subtitle;
+            }
+        }
+
+        /* --- DASHBOARD LOGIC --- */
+        function renderDashboard() {
+            // Count metrics
+            const totalArmada = state.armada.length;
+            const totalTitik = state.warga.length;
+            
+            // Counts status from active schedules
+            let otw = 0;
+            let done = 0;
+            let late = 0;
+            
+            state.jadwal.forEach(j => {
+                if (j.status === 'Di Perjalanan') otw++;
+                else if (j.status === 'Selesai') done++;
+                else if (j.status === 'Terlambat') late++;
+            });
+
+            // Update DOM
+            document.getElementById('kpiArmada').innerText = totalArmada;
+            document.getElementById('kpiTitik').innerText = totalTitik;
+            document.getElementById('kpiOtw').innerText = otw;
+            document.getElementById('kpiDone').innerText = done;
+            document.getElementById('kpiLate').innerText = late;
+
+            // Render live status table
+            const tbody = document.querySelector('#dashboardLiveTable tbody');
+            tbody.innerHTML = '';
+            
+            if (state.jadwal.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Tidak ada aktivitas distribusi pengiriman saat ini.</td></tr>';
+                return;
+            }
+
+            state.jadwal.forEach(j => {
+                let badgeClass = 'otw';
+                if (j.status === 'Selesai') badgeClass = 'done';
+                if (j.status === 'Terlambat') badgeClass = 'late';
+                
+                // Construct ETA text depending on status
+                let etaText = '14:45 WIB';
+                if (j.status === 'Selesai') etaText = 'Tiba (Selesai)';
+                else if (j.status === 'Terlambat') etaText = '16:00 WIB (Terlambat)';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${j.plat}</strong></td>
+                    <td>${j.supir}</td>
+                    <td>${j.tujuan.join(', ')}</td>
+                    <td><span class="status-badge ${badgeClass}">${j.status}</span></td>
+                    <td>${etaText}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('weeklyStatsChart').getContext('2d');
+            
+            // Destroy previous chart instance if exists to prevent bug
+            if (myChart) {
+                myChart.destroy();
+            }
+
+            // Static Weekly stats with nice Emerald gradient
+            const primaryGradient = ctx.createLinearGradient(0, 0, 0, 300);
+            primaryGradient.addColorStop(0, '#10b981');
+            primaryGradient.addColorStop(1, '#06b6d4');
+
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'],
+                    datasets: [{
+                        label: 'Titik Pengiriman Selesai',
+                        data: [12, 19, 15, 25, 22, 35, 10],
+                        backgroundColor: primaryGradient,
+                        borderRadius: 6,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { color: '#64748b' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#64748b' }
+                        }
+                    }
+                }
+            });
+        }
+
+        /* --- DATA MASTER: ARMADA --- */
+        function renderArmada() {
+            const tbody = document.querySelector('#tableMasterArmada tbody');
+            tbody.innerHTML = '';
+
+            state.armada.forEach(a => {
+                const row = document.createElement('tr');
+                const deleteAction = state.currentUser && state.currentUser.role !== 'Pimpinan' 
+                    ? `<td><button class="btn-danger btn-sm" onclick="deleteArmada('${a.id}')"><i class="fa-solid fa-trash"></i></button></td>` 
+                    : ``;
+                
+                row.innerHTML = `
+                    <td><code>${a.id}</code></td>
+                    <td><strong>${a.plat}</strong></td>
+                    <td>${a.kapasitas} Kg</td>
+                    <td>${a.driver}</td>
+                    <td><a href="https://wa.me/${a.wa.replace(/[^0-9]/g, '')}" target="_blank" style="color: var(--primary); font-weight: 500;"><i class="fa-brands fa-whatsapp"></i> ${a.wa}</a></td>
+                    <td><span class="status-badge ${a.status === 'Selesai' ? 'done' : 'otw'}">${a.status === 'Selesai' ? 'Siap' : 'Di Perjalanan'}</span></td>
+                    ${deleteAction}
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function deleteArmada(id) {
+            if (confirm("Apakah Anda yakin ingin menghapus data armada ini?")) {
+                state.armada = state.armada.filter(a => a.id !== id);
+                saveState();
+                renderArmada();
+                showToast("Data armada berhasil dihapus.", "fa-solid fa-circle-check");
+            }
+        }
+
+        /* --- DATA MASTER: WARGA --- */
+        function renderWarga() {
+            const tbody = document.querySelector('#tableMasterWarga tbody');
+            tbody.innerHTML = '';
+
+            state.warga.forEach((w, index) => {
+                const row = document.createElement('tr');
+                const deleteAction = state.currentUser && state.currentUser.role !== 'Pimpinan' 
+                    ? `<td><button class="btn-danger btn-sm" onclick="deleteWarga(${index})"><i class="fa-solid fa-trash"></i></button></td>` 
+                    : ``;
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><strong>${w.name}</strong></td>
+                    <td>${w.alamat}</td>
+                    <td><a href="https://wa.me/${w.wa.replace(/[^0-9]/g, '')}" target="_blank" style="color: var(--primary); font-weight: 500;"><i class="fa-brands fa-whatsapp"></i> ${w.wa}</a></td>
+                    ${deleteAction}
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function deleteWarga(index) {
+            if (confirm("Apakah Anda yakin ingin menghapus data warga ini?")) {
+                state.warga.splice(index, 1);
+                saveState();
+                renderWarga();
+                showToast("Data titik penerima berhasil dihapus.", "fa-solid fa-circle-check");
+            }
+        }
+
+        /* --- MANAJEMEN DISTRIBUSI & JADWAL --- */
+        function renderJadwal() {
+            const tbody = document.querySelector('#tableJadwalPengiriman tbody');
+            tbody.innerHTML = '';
+
+            if (state.jadwal.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Belum ada jadwal distribusi pangan dibuat.</td></tr>';
+                return;
+            }
+
+            state.jadwal.forEach((j, index) => {
+                let badgeClass = 'otw';
+                if (j.status === 'Selesai') badgeClass = 'done';
+                if (j.status === 'Terlambat') badgeClass = 'late';
+
+                const row = document.createElement('tr');
+                
+                // Show action buttons depending on role
+                let actions = ``;
+                if (state.currentUser && state.currentUser.role !== 'Pimpinan') {
+                    if (j.status === 'Di Perjalanan' || j.status === 'Terlambat') {
+                        actions = `
+                            <button class="btn-primary btn-sm" style="background: linear-gradient(90deg, #10b981 0%, #10b981 100%);" onclick="completeJadwal(${index})">Set Selesai</button>
+                            <button class="btn-danger btn-sm" onclick="deleteJadwal(${index})"><i class="fa-solid fa-trash"></i></button>
+                        `;
+                    } else {
+                        actions = `<button class="btn-danger btn-sm" onclick="deleteJadwal(${index})"><i class="fa-solid fa-trash"></i> Hapus</button>`;
+                    }
+                } else {
+                    actions = `<span style="color: var(--text-muted); font-size:12px;">Hanya Baca</span>`;
+                }
+
+                row.innerHTML = `
+                    <td>${j.waktu}</td>
+                    <td><strong>${j.plat}</strong><br><span style="font-size:12.5px; color:var(--text-muted);">${j.supir}</span></td>
+                    <td>${j.tujuan.join(', ')}</td>
+                    <td>${j.bantuan}</td>
+                    <td><span class="status-badge ${badgeClass}">${j.status}</span></td>
+                    <td>${actions}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function completeJadwal(index) {
+            const j = state.jadwal[index];
+            j.status = 'Selesai';
+            
+            // Also update the armada's status to Selesai (Siap)
+            const arm = state.armada.find(a => a.id === j.armadaId);
+            if (arm) arm.status = 'Selesai';
+
+            // Generate WhatsApp notifications log to simulate delivery confirmation
+            const now = new Date();
+            const timeStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + 
+                            String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+
+            j.tujuan.forEach(tuj => {
+                const w = state.warga.find(wrg => wrg.alamat === tuj);
+                if (w) {
+                    state.notifWA.unshift({
+                        waktu: timeStr,
+                        penerima: w.name,
+                        wa: w.wa,
+                        isi: `SIMODIP Laporan: Pengiriman logistik pangan ${j.bantuan} telah TIBA di lokasi ${tuj} dan diserahterimakan oleh pengemudi ${j.supir} (Armada ${j.plat}). Terima kasih atas kerja samanya.`,
+                        status: "Terkirim"
+                    });
+                }
+            });
+
+            saveState();
+            renderJadwal();
+            showToast("Distribusi pengiriman di-set SELESAI. Notifikasi penerimaan terkirim ke warga!", "fa-solid fa-circle-check");
+        }
+
+        function deleteJadwal(index) {
+            if (confirm("Apakah Anda yakin ingin menghapus jadwal pengiriman ini?")) {
+                state.jadwal.splice(index, 1);
+                saveState();
+                renderJadwal();
+                showToast("Jadwal pengiriman berhasil dihapus.", "fa-solid fa-circle-check");
+            }
+        }
+
+        /* --- LIVE GPS TRACKING ON MAP --- */
+        function renderLiveTracking() {
+            const container = document.getElementById('mapOverlayContainer');
+            container.innerHTML = '';
+
+            // We create absolute elements overlayed on the map for simulation.
+            // Only draw pins for active schedules
+            let count = 0;
+            state.jadwal.forEach(j => {
+                if (j.status === 'Di Perjalanan' || j.status === 'Terlambat') {
+                    // Try to match static coordinates for visual rendering
+                    // If we have default markers, match them by index or plate, else generate pseudo-random
+                    let top = "40%";
+                    let left = "45%";
+                    let tooltipStatus = "Di Perjalanan (Tepat Waktu)";
+                    
+                    const defaultPos = markerPositions.find(p => p.id === j.armadaId);
+                    if (defaultPos) {
+                        top = defaultPos.top;
+                        left = defaultPos.left;
+                        tooltipStatus = j.status === 'Terlambat' ? 'Terlambat (Macet)' : 'Di Perjalanan (Tepat Waktu)';
+                    } else {
+                        // Generate pseudo position to not overlap
+                        const offsets = [
+                            { top: "35%", left: "48%" },
+                            { top: "52%", left: "42%" },
+                            { top: "65%", left: "58%" }
+                        ];
+                        const offset = offsets[count % offsets.length];
+                        top = offset.top;
+                        left = offset.left;
+                        count++;
+                    }
+
+                    const marker = document.createElement('div');
+                    marker.className = 'map-marker';
+                    marker.style.top = top;
+                    marker.style.left = left;
+                    marker.onclick = (e) => {
+                        e.stopPropagation();
+                        // Close other active tooltips
+                        document.querySelectorAll('.map-marker').forEach(m => {
+                            if (m !== marker) m.classList.remove('active');
+                        });
+                        marker.classList.toggle('active');
+                    };
+
+                    marker.innerHTML = `
+                        <div class="marker-icon-wrapper">
+                            <i class="fa-solid fa-truck"></i>
+                        </div>
+                        <div class="marker-tooltip">
+                            <div class="tooltip-row"><strong>🚚 ${j.plat}</strong></div>
+                            <div class="tooltip-row"><i class="fa-solid fa-user"></i> ${j.supir}</div>
+                            <div class="tooltip-row"><i class="fa-solid fa-location-dot"></i> Tujuan: ${j.tujuan.join(', ')}</div>
+                            <div class="tooltip-row"><i class="fa-solid fa-clock"></i> ETA: ${j.status === 'Terlambat' ? '16:00 WIB' : '14:45 WIB'}</div>
+                            <div class="tooltip-row" style="margin-top: 6px;">
+                                <span class="tooltip-badge" style="background-color: ${j.status === 'Terlambat' ? '#ef4444' : '#10b981'};">
+                                    ${tooltipStatus}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(marker);
+                }
+            });
+
+            // If no active shipments, put a placeholder info box on overlay
+            if (container.children.length === 0) {
+                const infoBox = document.createElement('div');
+                infoBox.style.cssText = "position: absolute; top: 20px; left: 20px; background: rgba(15,23,42,0.9); color: white; padding: 12px 18px; border-radius: 8px; font-size:13px; max-width: 250px; pointer-events: auto; box-shadow: var(--shadow-lg);";
+                infoBox.innerHTML = `
+                    <strong><i class="fa-solid fa-circle-info" style="color:var(--primary-light);"></i> Informasi Monitor</strong><br>
+                    Saat ini tidak ada armada aktif di jalan. Buat jadwal pengiriman pangan di menu <strong>Distribusi Pangan</strong> untuk melacak armada secara langsung di sini.
+                `;
+                container.appendChild(infoBox);
+            }
+        }
+
+        // Close tooltips when clicking anywhere else on page
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.map-marker').forEach(m => m.classList.remove('active'));
+        });
+
+        /* --- NOTIFIKASI WA LOGS --- */
+        function renderWaLogs() {
+            const tbody = document.querySelector('#tableLogWa tbody');
+            tbody.innerHTML = '';
+
+            if (state.notifWA.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Tidak ada log notifikasi WhatsApp terekam.</td></tr>';
+                return;
+            }
+
+            state.notifWA.forEach(log => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><small class="text-muted">${log.waktu}</small></td>
+                    <td><strong>${log.penerima}</strong></td>
+                    <td><code>${log.wa}</code></td>
+                    <td><span style="font-size:13.5px;">${log.isi}</span></td>
+                    <td><span class="status-badge done" style="font-size:11.5px;"><i class="fa-solid fa-check-double"></i> ${log.status}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterWaLogs() {
+            const query = document.getElementById('waSearchInput').value.toLowerCase();
+            const tbody = document.querySelector('#tableLogWa tbody');
+            
+            const filtered = state.notifWA.filter(log => 
+                log.penerima.toLowerCase().includes(query) ||
+                log.wa.includes(query) ||
+                log.isi.toLowerCase().includes(query)
+            );
+
+            tbody.innerHTML = '';
+            
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Hasil pencarian tidak ditemukan.</td></tr>';
+                return;
+            }
+
+            filtered.forEach(log => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><small class="text-muted">${log.waktu}</small></td>
+                    <td><strong>${log.penerima}</strong></td>
+                    <td><code>${log.wa}</code></td>
+                    <td><span style="font-size:13.5px;">${log.isi}</span></td>
+                    <td><span class="status-badge done" style="font-size:11.5px;"><i class="fa-solid fa-check-double"></i> ${log.status}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        /* --- MODAL MANAGEMENT & SUBMISSIONS --- */
+        function openModal(id) {
+            // Populate form elements before opening
+            if (id === 'modalJadwal') {
+                populateJadwalFormOptions();
+            }
+
+            document.getElementById(id).classList.add('show');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        // Form Option Populators
+        function populateJadwalFormOptions() {
+            // 1. Populate Fleet Select Dropdown
+            const selectArmada = document.getElementById('jadwalArmada');
+            selectArmada.innerHTML = '';
+            
+            // Only list idle or finished fleets
+            const availableArmada = state.armada.filter(a => a.status === 'Selesai');
+            
+            if (availableArmada.length === 0) {
+                selectArmada.innerHTML = '<option value="" disabled selected>Semua Armada Sedang di Jalan/Tidak Tersedia</option>';
+            } else {
+                availableArmada.forEach(a => {
+                    const opt = document.createElement('option');
+                    opt.value = a.id;
+                    opt.innerText = `${a.plat} (${a.driver} - Kapasitas: ${a.kapasitas} Kg)`;
+                    selectArmada.appendChild(opt);
+                });
+            }
+
+            // 2. Populate Citizens Checkboxes
+            const cbContainer = document.getElementById('jadwalWargaContainer');
+            cbContainer.innerHTML = '';
+            
+            if (state.warga.length === 0) {
+                cbContainer.innerHTML = '<p style="color:var(--text-muted); font-size:13px; grid-column:1/3;">Silakan isi master data warga penerima terlebih dahulu.</p>';
+            } else {
+                state.warga.forEach((w, index) => {
+                    const label = document.createElement('label');
+                    label.className = 'checkbox-item';
+                    label.innerHTML = `
+                        <input type="checkbox" name="jadwalWargaSelect" value="${w.alamat}">
+                        <span>${w.name} (${w.alamat})</span>
+                    `;
+                    cbContainer.appendChild(label);
+                });
+            }
+        }
+
+        // Form Submit Armada
+        function submitArmada(e) {
+            e.preventDefault();
+            const plat = document.getElementById('armadaPlat').value.toUpperCase();
+            const cap = parseInt(document.getElementById('armadaCapacity').value);
+            const driver = document.getElementById('armadaDriver').value;
+            const wa = document.getElementById('armadaWa').value;
+
+            const newId = `ARM-${String(state.armada.length + 1).padStart(2, '0')}`;
+            
+            state.armada.push({
+                id: newId,
+                plat: plat,
+                kapasitas: cap,
+                driver: driver,
+                wa: wa,
+                status: "Selesai" // Ready state
+            });
+
+            saveState();
+            renderArmada();
+            closeModal('modalArmada');
+            document.getElementById('formAddArmada').reset();
+            showToast(`Data armada ${plat} supir ${driver} berhasil disimpan!`, "fa-solid fa-circle-check");
+        }
+
+        // Form Submit Warga
+        function submitWarga(e) {
+            e.preventDefault();
+            const name = document.getElementById('wargaName').value;
+            const alamat = document.getElementById('wargaAlamat').value;
+            const wa = document.getElementById('wargaWa').value;
+
+            state.warga.push({
+                name: name,
+                alamat: alamat,
+                wa: wa
+            });
+
+            saveState();
+            renderWarga();
+            closeModal('modalWarga');
+            document.getElementById('formAddWarga').reset();
+            showToast(`Data penerima RT ${name} berhasil disimpan!`, "fa-solid fa-circle-check");
+        }
+
+        // Form Submit Jadwal Distribusi
+        function submitJadwal(e) {
+            e.preventDefault();
+            const armadaSelect = document.getElementById('jadwalArmada');
+            const armadaId = armadaSelect.value;
+            
+            if (!armadaId) {
+                alert("Harap pilih armada yang tersedia!");
+                return;
+            }
+
+            // Get selected destinations
+            const checkedBoxes = document.querySelectorAll('input[name="jadwalWargaSelect"]:checked');
+            const tujuan = [];
+            checkedBoxes.forEach(cb => tujuan.push(cb.value));
+
+            if (tujuan.length === 0) {
+                alert("Harap pilih minimal satu titik tujuan desa!");
+                return;
+            }
+
+            const bantuan = document.getElementById('jadwalBantuan').value;
+
+            // Fetch details of selected armada
+            const arm = state.armada.find(a => a.id === armadaId);
+            
+            // Set Armada status to busy
+            arm.status = "Di Perjalanan";
+
+            const now = new Date();
+            const dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + 
+                            String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+            // Add schedule
+            state.jadwal.unshift({
+                waktu: dateStr,
+                armadaId: arm.id,
+                supir: arm.driver,
+                plat: arm.plat,
+                tujuan: tujuan,
+                bantuan: bantuan,
+                status: "Di Perjalanan"
+            });
+
+            // Generate WhatsApp notifications (simulated)
+            const timeStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + 
+                            String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+
+            tujuan.forEach(tuj => {
+                // Find citizen details to match destination village
+                const w = state.warga.find(wrg => wrg.alamat === tuj);
+                if (w) {
+                    state.notifWA.unshift({
+                        waktu: timeStr,
+                        penerima: w.name,
+                        wa: w.wa,
+                        isi: `Info SIMODIP: Bantuan ${bantuan} sedang dalam perjalanan menuju ${tuj} menggunakan Armada ${arm.plat} (Supir: ${arm.driver}). Estimasi tiba pukul 14:45 WIB.`,
+                        status: "Terkirim"
+                    });
+                }
+            });
+
+            saveState();
+            renderJadwal();
+            closeModal('modalJadwal');
+            document.getElementById('formAddJadwal').reset();
+            showToast("Jadwal distribusi berhasil dibuat & simulasi notifikasi WA telah terkirim!", "fa-solid fa-circle-check");
+            
+            // If user is currently viewing the live-tracking/dashboard page, refresh it
+            renderDashboard();
+            renderLiveTracking();
+        }
+
+        /* --- TOAST SYSTEM --- */
+        function showToast(message, iconClass = "fa-solid fa-info") {
+            const container = document.getElementById('toastContainer');
+            const item = document.createElement('div');
+            item.className = 'toast-item';
+            item.innerHTML = `
+                <i class="${iconClass}"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(item);
+            
+            // Trigger animation
+            setTimeout(() => {
+                item.classList.add('show');
+            }, 100);
+
+            // Auto remove
+            setTimeout(() => {
+                item.classList.remove('show');
+                setTimeout(() => {
+                    item.remove();
+                }, 300);
+            }, 4500);
+        }
+    </script>
+</body>
+</html>
